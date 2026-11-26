@@ -1,5 +1,5 @@
 [
-  { "id": 1, "titulo": "Zelda: Breath of the Wild", "plataforma": "Nintendo Switch", "imagen": "https://picsum.photos/id/1011/300/300" },
+  { "id": 1, "titulo": "Zelda: Breath of the Wild", "plataforma": "Nintendo Switch", "imagen": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/The_Legend_of_Zelda_Breath_of_the_Wild.svg/250px-The_Legend_of_Zelda_Breath_of_the_Wild.svg.png" },
   { "id": 2, "titulo": "Minecraft", "plataforma": "PC", "imagen": "https://picsum.photos/id/1015/300/300" },
   { "id": 3, "titulo": "Clash Royale", "plataforma": "Móvil", "imagen": "https://picsum.photos/id/1025/300/300" },
   { "id": 4, "titulo": "Eafc 27", "plataforma": "PlayStation 5", "imagen": "https://picsum.photos/id/1035/300/300" },
