@@ -13,18 +13,24 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.Request;
+import com.android.volley.RequestQueue;
+import com.android.volley.toolbox.JsonArrayRequest;
+import com.android.volley.toolbox.Volley;
+
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
+
+    private static final String URL_LISTAR = "http://10.0.2.2/api/listar.php";
+
+    private final ArrayList<Videojuego> videojuegos = new ArrayList<>();
+    private AdaptadorVideojuegos adaptador;
+    private RequestQueue cola;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,38 +43,46 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        ArrayList<Videojuego> videojuegos = new ArrayList<>();
-
-        try {
-            JSONArray array = new JSONArray(leerRaw(R.raw.datos));
-            for (int i = 0; i < array.length(); i++) {
-                JSONObject objeto = array.getJSONObject(i);
-                videojuegos.add(new Videojuego(
-                        objeto.getString("titulo"),
-                        objeto.getString("plataforma"),
-                        objeto.getString("imagen")));
-            }
-        } catch (IOException | JSONException e) {
-            Toast.makeText(this, "No se han podido leer los datos", Toast.LENGTH_LONG).show();
-            Log.e("MainActivity", "Error leyendo datos.json", e);
-        }
-
         RecyclerView rvLista = findViewById(R.id.rvLista);
         rvLista.setLayoutManager(new LinearLayoutManager(this));
         rvLista.addItemDecoration(
                 new DividerItemDecoration(this, DividerItemDecoration.VERTICAL));
-        rvLista.setAdapter(new AdaptadorVideojuegos(videojuegos));
+        adaptador = new AdaptadorVideojuegos(videojuegos);
+        rvLista.setAdapter(adaptador);
+
+        cola = Volley.newRequestQueue(this);
+        cargarVideojuegos();
     }
-    private String leerRaw(int idRecurso) throws IOException {
-        try (InputStream entrada = getResources().openRawResource(idRecurso);
-             BufferedReader lector = new BufferedReader(
-                     new InputStreamReader(entrada, StandardCharsets.UTF_8))) {
-            StringBuilder texto = new StringBuilder();
-            String linea;
-            while ((linea = lector.readLine()) != null) {
-                texto.append(linea).append('\n');
+
+    private void cargarVideojuegos() {
+        JsonArrayRequest peticion = new JsonArrayRequest(
+                Request.Method.GET, URL_LISTAR, null,
+                respuesta -> {
+                    rellenarLista(respuesta);
+                },
+                error -> {
+                    Log.e("MainActivity", "Error al pedir la lista", error);
+                    Toast.makeText(this, "No se ha podido conectar con el servidor",
+                            Toast.LENGTH_LONG).show();
+                });
+        cola.add(peticion);
+    }
+
+    private void rellenarLista(JSONArray array) {
+        videojuegos.clear();
+        try {
+            for (int i = 0; i < array.length(); i++) {
+                JSONObject objeto = array.getJSONObject(i);
+                int id = objeto.getInt("id");
+                String titulo = objeto.getString("titulo");
+                String plataforma = objeto.getString("plataforma");
+                String imagen = objeto.getString("imagen");
+                videojuegos.add(new Videojuego(id, titulo, plataforma, imagen));
             }
-            return texto.toString();
+        } catch (JSONException e) {
+            Log.e("MainActivity", "JSON mal formado", e);
+            Toast.makeText(this, "Error al leer los datos", Toast.LENGTH_LONG).show();
         }
+        adaptador.notifyDataSetChanged();
     }
 }
