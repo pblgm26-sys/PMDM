@@ -14,6 +14,7 @@ import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.android.volley.DefaultRetryPolicy;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
@@ -72,6 +73,10 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(this, "No se ha podido conectar con el servidor",
                             Toast.LENGTH_LONG).show();
                 });
+        peticion.setRetryPolicy(new DefaultRetryPolicy(
+                15000,
+                1,
+                DefaultRetryPolicy.DEFAULT_BACKOFF_MULT));
         progreso.setVisibility(View.VISIBLE);
         cola.add(peticion);
     }
