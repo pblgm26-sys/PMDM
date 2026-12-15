@@ -3,6 +3,7 @@ package com.example.listapablo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -77,6 +78,12 @@ public class DetalleActivity extends AppCompatActivity {
                 },
                 error -> {
                     Log.e("DetalleActivity", "Error al pedir el detalle", error);
+                    txtMensaje.setVisibility(View.VISIBLE);
+                    if (error.networkResponse != null && error.networkResponse.statusCode == 404) {
+                        txtMensaje.setText("Este videojuego ya no está en el servidor");
+                    } else {
+                        txtMensaje.setText("No se ha podido conectar con el servidor");
+                    }
                 });
         cola.add(peticion);
     }
