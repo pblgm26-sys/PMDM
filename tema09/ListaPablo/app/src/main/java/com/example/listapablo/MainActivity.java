@@ -2,6 +2,7 @@ package com.example.listapablo;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.Toast;
 
 import androidx.activity.EdgeToEdge;
@@ -17,6 +18,7 @@ import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.toolbox.JsonArrayRequest;
 import com.android.volley.toolbox.Volley;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -31,6 +33,7 @@ public class MainActivity extends AppCompatActivity {
     private final ArrayList<Videojuego> videojuegos = new ArrayList<>();
     private AdaptadorVideojuegos adaptador;
     private RequestQueue cola;
+    private CircularProgressIndicator progreso;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -50,6 +53,8 @@ public class MainActivity extends AppCompatActivity {
         adaptador = new AdaptadorVideojuegos(videojuegos);
         rvLista.setAdapter(adaptador);
 
+        progreso = findViewById(R.id.progreso);
+
         cola = Volley.newRequestQueue(this);
         cargarVideojuegos();
     }
@@ -58,13 +63,16 @@ public class MainActivity extends AppCompatActivity {
         JsonArrayRequest peticion = new JsonArrayRequest(
                 Request.Method.GET, URL_LISTAR, null,
                 respuesta -> {
+                    progreso.setVisibility(View.GONE);
                     rellenarLista(respuesta);
                 },
                 error -> {
+                    progreso.setVisibility(View.GONE);
                     Log.e("MainActivity", "Error al pedir la lista", error);
                     Toast.makeText(this, "No se ha podido conectar con el servidor",
                             Toast.LENGTH_LONG).show();
                 });
+        progreso.setVisibility(View.VISIBLE);
         cola.add(peticion);
     }
 
